@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: derdimvar-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-derdimvar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-derdimvar_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-derdimvar_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-derdimvar}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - derdimvar-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: derdimvar-backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-derdimvar}:${POSTGRES_PASSWORD:-derdimvar_dev_password}@postgres:5432/${POSTGRES_DB:-derdimvar_db}?schema=public
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+      - /app/dist
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "sh /app/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - derdimvar-network
+    command: sh -c "npm run prisma:push && npm run dev"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: derdimvar-frontend
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:3000}
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "sh /app/healthcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - derdimvar-network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  derdimvar-network:
+    driver: bridge
