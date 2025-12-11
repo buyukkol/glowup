@@ -12,17 +12,15 @@ describe('Integration Tests', () => {
       // 1. A test database setup
       // 2. Clear tables before/after
       // 3. Actual HTTP requests or service calls
-      
-      const mockSignupData = {
-        email: 'newuser@example.com',
-        password: 'password123',
-        username: 'newuser'
-      };
 
       // In real scenario:
       // const response = await request(app)
       //   .post('/api/auth/signup')
-      //   .send(mockSignupData);
+      //   .send({
+      //     email: 'newuser@example.com',
+      //     password: 'password123',
+      //     username: 'newuser'
+      //   });
       // expect(response.status).toBe(201);
       // expect(response.body.data.token).toBeDefined();
 
@@ -30,15 +28,13 @@ describe('Integration Tests', () => {
     });
 
     it('should login user with valid credentials', async () => {
-      const mockLoginData = {
-        email: 'user@example.com',
-        password: 'password123'
-      };
-
       // In real scenario:
       // const response = await request(app)
       //   .post('/api/auth/login')
-      //   .send(mockLoginData);
+      //   .send({
+      //     email: 'user@example.com',
+      //     password: 'password123'
+      //   });
       // expect(response.status).toBe(200);
       // expect(response.body.data.token).toBeDefined();
 
@@ -46,15 +42,13 @@ describe('Integration Tests', () => {
     });
 
     it('should fail login with invalid credentials', async () => {
-      const mockLoginData = {
-        email: 'user@example.com',
-        password: 'wrongpassword'
-      };
-
       // In real scenario:
       // const response = await request(app)
       //   .post('/api/auth/login')
-      //   .send(mockLoginData);
+      //   .send({
+      //     email: 'user@example.com',
+      //     password: 'wrongpassword'
+      //   });
       // expect(response.status).toBe(401);
       // expect(response.body.error).toBeDefined();
 
@@ -64,18 +58,16 @@ describe('Integration Tests', () => {
 
   describe('Post Management Flow', () => {
     it('should create a post with authentication', async () => {
-      const mockPostData = {
-        title: 'Integration Test Post',
-        content: 'This is a test post',
-        anonymous: false,
-        categories: []
-      };
-
       // In real scenario:
       // const response = await request(app)
       //   .post('/api/posts')
       //   .set('Authorization', `Bearer ${token}`)
-      //   .send(mockPostData);
+      //   .send({
+      //     title: 'Integration Test Post',
+      //     content: 'This is a test post',
+      //     anonymous: false,
+      //     categories: []
+      //   });
       // expect(response.status).toBe(201);
       // expect(response.body.data.id).toBeDefined();
 
@@ -83,17 +75,15 @@ describe('Integration Tests', () => {
     });
 
     it('should create anonymous post without authentication', async () => {
-      const mockPostData = {
-        title: 'Anonymous Post',
-        content: 'Posted anonymously',
-        anonymous: true,
-        categories: []
-      };
-
       // In real scenario:
       // const response = await request(app)
       //   .post('/api/posts')
-      //   .send(mockPostData);
+      //   .send({
+      //     title: 'Anonymous Post',
+      //     content: 'Posted anonymously',
+      //     anonymous: true,
+      //     categories: []
+      //   });
       // expect(response.status).toBe(201);
       // expect(response.body.data.author).toBeNull();
 
@@ -124,18 +114,16 @@ describe('Integration Tests', () => {
     });
 
     it('should update own post', async () => {
-      const mockUpdateData = {
-        title: 'Updated Title',
-        content: 'Updated content'
-      };
-
       // In real scenario:
       // const response = await request(app)
       //   .patch(`/api/posts/${postId}`)
       //   .set('Authorization', `Bearer ${token}`)
-      //   .send(mockUpdateData);
+      //   .send({
+      //     title: 'Updated Title',
+      //     content: 'Updated content'
+      //   });
       // expect(response.status).toBe(200);
-      // expect(response.body.data.title).toBe(mockUpdateData.title);
+      // expect(response.body.data.title).toBe('Updated Title');
 
       expect(true).toBe(true);
     });

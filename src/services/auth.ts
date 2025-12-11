@@ -47,6 +47,7 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
+        role: user.role,
         profile: user.profile
       },
       token
@@ -78,6 +79,7 @@ export class AuthService {
       user: {
         id: user.id,
         email: user.email,
+        role: user.role,
         profile: user.profile
       },
       token
@@ -97,6 +99,7 @@ export class AuthService {
     return {
       id: user.id,
       email: user.email,
+      role: user.role,
       profile: user.profile
     };
   }
@@ -110,7 +113,6 @@ export class AuthService {
       throw new AppError(404, 'User not found');
     }
 
-    // Check if username is already taken by another user
     if (input.username) {
       const existingProfile = await prisma.profile.findUnique({
         where: { username: input.username }
@@ -129,6 +131,7 @@ export class AuthService {
     return {
       id: user.id,
       email: user.email,
+      role: user.role,
       profile
     };
   }

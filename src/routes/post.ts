@@ -1,9 +1,9 @@
 import { Router } from 'express';
 import { postService } from '../services/post';
 import { validateRequest, validateQuery } from '../middleware/validation';
-import { createPostSchema, updatePostSchema, paginationSchema } from '../schemas/post';
+import { createPostSchema, updatePostSchema, paginationSchema, searchPostSchema } from '../schemas/post';
 import { authMiddleware } from '../middleware/auth';
-import { AuthRequest, ApiResponse } from '../types/express';
+import { AuthRequest } from '../types/express';
 import { AppError } from '../middleware/errorHandler';
 
 const router = Router();
@@ -15,6 +15,27 @@ router.post('/', validateRequest(createPostSchema), async (req: AuthRequest, res
       success: true,
       data: result,
       message: 'Post created successfully'
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/search', validateQuery(searchPostSchema), async (req: AuthRequest, res, next) => {
+  try {
+    const query = {
+      q: req.query.q as string | undefined,
+      categoryId: req.query.categoryId as string | undefined,
+      userId: req.query.userId as string | undefined,
+      page: Number(req.query.page) || 1,
+      limit: Number(req.query.limit) || 10,
+      sortBy: (req.query.sortBy as any) || 'createdAt',
+      sortOrder: (req.query.sortOrder as any) || 'desc'
+    };
+    const result = await postService.searchPosts(query);
+    res.json({
+      success: true,
+      data: result
     });
   } catch (error) {
     next(error);

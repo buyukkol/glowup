@@ -7,6 +7,9 @@ import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth';
 import postRoutes from './routes/post';
 import categoryRoutes from './routes/category';
+import commentRoutes from './routes/comment';
+import likeRoutes from './routes/like';
+import reportRoutes from './routes/report';
 
 const app = express();
 
@@ -25,6 +28,9 @@ app.use((req, _res, next) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', postRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/posts/:postId/comments', commentRoutes);
+app.use('/api/likes', likeRoutes);
+app.use('/api/reports', reportRoutes);
 
 // Health check
 app.get('/health', (_req, res) => {

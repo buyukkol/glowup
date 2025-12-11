@@ -2,8 +2,9 @@ import { Response, NextFunction } from 'express';
 import { verifyToken } from '../lib/auth';
 import { AppError } from './errorHandler';
 import { AuthRequest } from '../types/express';
+import prisma from '../lib/db';
 
-export const authMiddleware = (req: AuthRequest, _res: Response, next: NextFunction) => {
+export const authMiddleware = async (req: AuthRequest, _res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -16,6 +17,19 @@ export const authMiddleware = (req: AuthRequest, _res: Response, next: NextFunct
     const payload = verifyToken(token);
     req.userId = payload.userId;
     req.email = payload.email;
+
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId }
+    });
+
+    if (user) {
+      req.user = {
+        id: user.id,
+        email: user.email,
+        role: user.role
+      };
+    }
+
     next();
   } catch (error) {
     throw new AppError(401, 'Invalid or expired token');

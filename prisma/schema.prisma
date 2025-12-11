@@ -14,10 +14,14 @@ model User {
   id        String     @id @default(uuid())
   email     String     @unique
   password  String
+  role      String     @default("user")
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   profile   Profile?
   posts     Post[]
+  comments  Comment[]
+  likes     Like[]
+  reports   Report[]
 }
 
 model Profile {
@@ -39,6 +43,9 @@ model Post {
   authorId        String?
   author          User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
   categories      Category[] @relation("PostCategory")
+  comments        Comment[]
+  likes           Like[]
+  reports         Report[]
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
@@ -53,4 +60,59 @@ model Category {
   posts     Post[]     @relation("PostCategory")
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+}
+
+model Comment {
+  id        String     @id @default(uuid())
+  content   String
+  authorId  String?
+  author    User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  postId    String
+  post      Post       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  likes     Like[]
+  reports   Report[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model Like {
+  id        String     @id @default(uuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String?
+  post      Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   Comment?   @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@index([postId])
+  @@index([commentId])
+  @@index([userId])
+}
+
+model Report {
+  id        String     @id @default(uuid())
+  reason    String
+  status    String     @default("pending")
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String?
+  post      Post?      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   Comment?   @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  resolvedBy String?
+  resolvedReason String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([postId])
+  @@index([commentId])
+  @@index([userId])
+  @@index([status])
 }

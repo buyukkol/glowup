@@ -1,6 +1,6 @@
 import prisma from '../lib/db';
 import { AppError } from '../middleware/errorHandler';
-import { CreatePostInput, UpdatePostInput, PaginationInput } from '../schemas/post';
+import { CreatePostInput, UpdatePostInput, PaginationInput, SearchPostInput } from '../schemas/post';
 
 export class PostService {
   async createPost(input: CreatePostInput, userId?: string) {
@@ -208,6 +208,84 @@ export class PostService {
     await prisma.post.delete({
       where: { id: postId }
     });
+  }
+
+  async searchPosts(query: SearchPostInput) {
+    const skip = (query.page - 1) * query.limit;
+    const where: any = {};
+
+    if (query.q) {
+      where.OR = [
+        {
+          title: {
+            contains: query.q,
+            mode: 'insensitive'
+          }
+        },
+        {
+          content: {
+            contains: query.q,
+            mode: 'insensitive'
+          }
+        }
+      ];
+    }
+
+    if (query.categoryId) {
+      where.categories = {
+        some: {
+          id: query.categoryId
+        }
+      };
+    }
+
+    if (query.userId) {
+      where.authorId = query.userId;
+    }
+
+    const [posts, total] = await Promise.all([
+      prisma.post.findMany({
+        where,
+        include: {
+          author: {
+            select: {
+              id: true,
+              email: false,
+              profile: {
+                select: {
+                  username: true,
+                  avatar: true
+                }
+              }
+            }
+          },
+          categories: true,
+          _count: {
+            select: { comments: true, likes: true }
+          }
+        },
+        orderBy: {
+          [query.sortBy]: query.sortOrder
+        },
+        skip,
+        take: query.limit
+      }),
+      prisma.post.count({ where })
+    ]);
+
+    return {
+      posts: posts.map(post => ({
+        ...this.formatPost(post),
+        commentCount: post._count?.comments || 0,
+        likeCount: post._count?.likes || 0
+      })),
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        pages: Math.ceil(total / query.limit)
+      }
+    };
   }
 
   private formatPost(post: any) {

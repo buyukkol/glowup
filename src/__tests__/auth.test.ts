@@ -1,5 +1,5 @@
 import { AuthService } from '../services/auth';
-import { hashPassword, verifyPassword, generateToken, verifyToken } from '../lib/auth';
+import { hashPassword, verifyPassword, generateToken } from '../lib/auth';
 import { AppError } from '../middleware/errorHandler';
 import prisma from '../lib/db';
 

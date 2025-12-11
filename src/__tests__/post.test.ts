@@ -1,5 +1,4 @@
 import { PostService } from '../services/post';
-import { AppError } from '../middleware/errorHandler';
 import prisma from '../lib/db';
 
 jest.mock('../lib/db');
@@ -150,7 +149,7 @@ describe('PostService', () => {
 
       const pagination = { page: 1, limit: 10, categoryId: '' };
       const filters = { categoryId: 'cat-1' };
-      const result = await postService.listPosts(pagination, filters);
+      await postService.listPosts(pagination, filters);
 
       expect(prisma.post.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
