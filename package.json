@@ -1,0 +1,12 @@
+{
+  "name": "auth-feed-repo",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm -C frontend run dev",
+    "build": "npm -C frontend run build",
+    "test": "npm -C frontend test"
+  }
+}
